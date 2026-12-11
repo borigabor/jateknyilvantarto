@@ -7,16 +7,27 @@ import org.springframework.stereotype.Service;
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
+import org.springframework.beans.factory.annotation.Value;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.io.Decoders;
+import io.jsonwebtoken.security.Keys;
+import javax.crypto.SecretKey;
+import java.util.Date;
 
 @Service
 public class JwtService {
-    private final String secretKey =
-            "EzEgyLegalabbHarmincketKarakterHosszuTitkosKulcs123!";
+    private final SecretKey signingKey;
 
     private final long expirationTime = 1000 * 60 * 60; // 1 óra
 
+    public JwtService(@Value("${jwt.secret}") String secret) {
+        this.signingKey = Keys.hmacShaKeyFor(
+                Decoders.BASE64.decode(secret)
+        );
+    }
+
     private SecretKey getSigningKey() {
-        return Keys.hmacShaKeyFor(secretKey.getBytes(StandardCharsets.UTF_8));
+        return signingKey;
     }
 
     public String generateToken(String username, String role) {
@@ -31,6 +42,7 @@ public class JwtService {
                 .signWith(getSigningKey())
                 .compact();
     }
+
     public String extractUsername(String token) {
         return Jwts.parser()
                 .verifyWith(getSigningKey())

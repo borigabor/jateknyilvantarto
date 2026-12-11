@@ -7,7 +7,7 @@ services:
     restart: always
     environment:
       MYSQL_DATABASE: gamedb
-      MYSQL_ROOT_PASSWORD: root
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
     ports:
       - "3307:3306"
     volumes:
